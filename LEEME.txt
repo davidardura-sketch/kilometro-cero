@@ -1,0 +1,15 @@
+KILÓMETRO CERO
+
+Jugar en tu ordenador
+1. Descomprime el ZIP entero (no lo abras desde dentro del ZIP).
+2. Haz doble clic en index.html.
+Hace falta un navegador de escritorio actualizado con aceleración por hardware.
+
+Ponerlo en internet
+Sube el contenido de esta carpeta (index.html y la carpeta js) a cualquier
+alojamiento de páginas estáticas. No necesita servidor ni base de datos.
+
+Créditos
+Trazado de calles de Belice y Florencia: © colaboradores de OpenStreetMap,
+licencia ODbL. https://www.openstreetmap.org/copyright
+Mantén este crédito si compartes el juego.
