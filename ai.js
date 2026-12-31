@@ -1,6 +1,6 @@
 'use strict';
 /* ===== Inteligencia artificial: mismas reglas y misma niebla de guerra que el jugador ===== */
-const LVL=[{n:'Recluta',d:'Reacciona despacio, apenas usa apoyo y recibe menos recursos.',dt:3.4,mul:.7,ab:.12,aid:.25,err:15},{n:'Veterano',d:'Combina armas, se repliega y pide artillería. Mismos recursos que tú.',dt:1.8,mul:1,ab:.6,aid:.65,err:7},{n:'Élite',d:'Contraataca tus unidades, guarnece edificios y castiga concentraciones. +30 % de recursos.',dt:.9,mul:1.3,ab:1,aid:1,err:2}];
+const LVL=[{n:'Recluta',d:'Reacciona despacio, apenas usa apoyo y recibe menos recursos.',dt:3.4,mul:.85,ab:.12,aid:.25,err:15},{n:'Veterano',d:'Combina armas, se repliega y pide artillería. Mismos recursos que tú.',dt:1.8,mul:1,ab:.6,aid:.65,err:7},{n:'Élite',d:'Contraataca tus unidades, guarnece edificios y castiga concentraciones. +30 % de recursos.',dt:.9,mul:1.3,ab:1,aid:1,err:2}];
 class AI{
  constructor(t,l){this.t=t;this.l=l;this.L=LVL[l];this.T=rnd(1);this.mem={};this.aidT=25;this.job=new Map();S.P[t].mul=this.L.mul;this.rl=0}
  step(dt){if(S.over)return;this.T-=dt;this.aidT-=dt;if(this.T>0)return;this.T=this.L.dt*rnd(.8,1.2);const t=this.t,me=S.units.filter(u=>u.t===t&&!u.dead&&!u.d.stat),foe=S.units.filter(u=>u.t!==t&&!u.dead&&Game.sees(t,u));for(const f of foe)this.mem[f.id]={k:f.d.cls,key:f.k,x:f.x,z:f.z,t:S.t,c:f.d.cost};for(const i in this.mem)if(S.t-this.mem[i].t>70)delete this.mem[i];

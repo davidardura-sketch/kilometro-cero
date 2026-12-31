@@ -125,7 +125,7 @@ const FS_SHADOW=GL_COMMON+`uniform sampler2DArray tA;in vec2 vU;flat in vec3 vM;
 void main(){if(vS.w>-19.&&vS.y+vS.x>.1&&hole(vW,vS)<0.)discard;if(vM.z==1.||vM.z==8.){if(texture(tA,vec3(vU,vM.x)).a<.5)discard;}}`;
 const FS_UBER=GL_COMMON+`
 uniform sampler2DArray tA,tN;uniform sampler2D tSplat,tDecal,tFow;uniform sampler2DShadow tS0,tS1;uniform mat4 uS0,uS1;uniform vec3 uEye;uniform vec4 uMap;
-uniform vec4 uLP[10];uniform vec3 uLC[10];uniform int uNL;uniform float uFogD;uniform float uStudio;
+uniform vec4 uLP[10];uniform vec3 uLC[10];uniform int uNL;uniform vec4 uFoc;uniform float uFogD;uniform float uStudio;
 in vec3 vW;in vec3 vN;in vec2 vU;flat in vec3 vM;in vec4 vC;flat in vec4 vS;out vec4 o;
 float shad(sampler2DShadow t,mat4 m,vec3 p,float px,out float in1){vec4 q=m*vec4(p,1);vec3 c=q.xyz*.5+.5;vec2 e=abs(q.xy);in1=step(max(e.x,e.y),.96)*step(c.z,1.);
  float s=0.;float r=h21(gl_FragCoord.xy)*6.28;mat2 R=mat2(cos(r),sin(r),-sin(r),cos(r));
@@ -134,7 +134,7 @@ vec3 ggx(vec3 n,vec3 v,vec3 l,vec3 f0,float r,vec3 dif){vec3 h=normalize(v+l);fl
  float k=(r+1.)*(r+1.)/8.;float gg=1./((nv*(1.-k)+k)*(nl*(1.-k)+k));vec3 F=f0+(1.-f0)*pow(1.-max(dot(h,v),0.),5.);return(dif/PI+min(D,40.)*gg*F*.25)*nl;}
 void main(){
  vec2 u=vU;float L=vM.x,fl=vM.z;if(fl==5.)u=vW.xz*.16;vec3 n=normalize(vN);vec3 V=normalize(uEye-vW);
- float hl=1.;bool bld=vS.w>-19.&&vM.y>.5;if(bld){hl=hole(vW,vS);if(hl<0.)discard;}
+ float hl=1.;bool bld=vS.w>-19.&&vM.y>.5;if(bld){hl=hole(vW,vS);if(hl<0.)discard;if(uFoc.w>0.&&vW.y>uFoc.y+4.){vec3 fd=uFoc.xyz-uEye;float fl2=length(fd);fd/=fl2;float ft=dot(vW-uEye,fd);if(ft<fl2-6.){float dd=length(vW-uEye-fd*max(ft,0.));float rr=uFoc.w*mix(.75,1.1,clamp(ft/fl2,0.,1.));float al=smoothstep(rr*.84,rr,dd);if(al<fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))*.96+.02)discard;}}}
  vec4 a=texture(tA,vec3(u,L));vec4 nr=texture(tN,vec3(u,L));bool ins=bld&&vS.y+vS.x>.28&&fl!=8.&&dot(n,V)<0.;if(ins)n=-n;float camD=length(uEye-vW);
  vec2 mp=(vW.xz-uMap.xy)/uMap.zw;float wet=0.;
  if(fl==1.||fl==8.){float ed=(a.a-.5)/max(fwidth(a.a),.001)+.5;if(ed<.35)discard;if(fl==1.){vec3 gn=normalize(cross(dFdx(vW),dFdy(vW)));if(abs(dot(gn,V))<.2)discard;}}
@@ -317,7 +317,7 @@ const G={
     gl.bindFramebuffer(gl.FRAMEBUFFER,r.ms);gl.viewport(0,0,W,H);gl.clearColor(...(st?[.22,.215,.2,1]:[.5,.5,.5,1]));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     const L=this.lights.filter(l=>l.i>0).sort((a,b)=>b.i*b.r-a.i*a.r).slice(0,10),lp=new Float32Array(40),lc=new Float32Array(30);L.forEach((l,i)=>{lp.set([l.x,l.y,l.z,l.r],i*4);lc.set([l.c[0]*l.i,l.c[1]*l.i,l.c[2]*l.i],i*3)});
     const setup=p=>{this.common(p);const u=p.u;this.bind(p,'tA',this.tA,gl.TEXTURE_2D_ARRAY);this.bind(p,'tN',this.tN,gl.TEXTURE_2D_ARRAY);this.bind(p,'uBld',this.tB);this.bind(p,'tSplat',this.tSp);this.bind(p,'tDecal',this.tDc);this.bind(p,'tFow',this.tF);this.bind(p,'tS0',this.sh[0].t);this.bind(p,'tS1',this.sh[1].t);
-      gl.uniformMatrix4fv(u.uS0,false,this.shM[0]);gl.uniformMatrix4fv(u.uS1,false,this.shM[1]);gl.uniform3fv(u.uEye,cam.e);gl.uniform4fv(u.uMap,this.map);gl.uniform4fv(u.uLP,lp);gl.uniform3fv(u.uLC,lc);gl.uniform1i(u.uNL,st?0:L.length);gl.uniform1f(u.uFogD,.00085);gl.uniform1f(u.uStudio,st)};
+      gl.uniformMatrix4fv(u.uS0,false,this.shM[0]);gl.uniformMatrix4fv(u.uS1,false,this.shM[1]);gl.uniform3fv(u.uEye,cam.e);gl.uniform4fv(u.uMap,this.map);gl.uniform4fv(u.uLP,lp);gl.uniform3fv(u.uLC,lc);if(u.uFoc)gl.uniform4f(u.uFoc,cam.t[0],cam.t[1],cam.t[2],st?0:cam.foc||0);gl.uniform1i(u.uNL,st?0:L.length);gl.uniform1f(u.uFogD,.00085);gl.uniform1f(u.uStudio,st)};
     this.geometry(VP,this.pS,this.pI,false,setup);
     if(!st){const p=this.pSky;this.common(p);gl.depthFunc(gl.LEQUAL);gl.uniformMatrix4fv(p.u.uIVP,false,this.IVP);gl.uniform3fv(p.u.uEye,cam.e);gl.bindVertexArray(this.empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthFunc(gl.LESS)}
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER,r.ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,r.fc);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,r.fd);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.DEPTH_BUFFER_BIT,gl.NEAREST);

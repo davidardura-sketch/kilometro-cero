@@ -1,7 +1,7 @@
 'use strict';
 /* ===== Simulación: unidades, combate, zonas, apoyo ===== */
 const US=0,RU=1,SIDE=[{k:'us',n:'Estados Unidos',s:'EE. UU.',c:[.25,.56,1],h:'#5aa2ff'},{k:'ru',n:'Rusia',s:'Rusia',c:[1,.26,.18],h:'#ff5b45'}];
-const BASE=[[-90,258],[-90,-258]],BH=[Math.PI,0],BR=52;
+const MAXU=26,BASE=[[-90,258],[-90,-258]],BH=[Math.PI,0],BR=52;
 /* clases: inf, lig, pes, air, est */
 const ROLES={arm:{n:'Blindados'},inf:{n:'Infantería'},air:{n:'Aviación'},sup:{n:'Apoyo'}};
 const DEF={
@@ -166,7 +166,8 @@ const Game={
 
  /* ---- refuerzos ---- */
  price(t,k){const P=S.P[t],d=DEF[k];return d.r===P.role?d.cost:Math.round(d.cost*1.4/10)*10},
- canBuy(t,k){const P=S.P[t],d=DEF[k];return!(d.hv&&d.r!==P.role)&&P.rp>=this.price(t,k)&&P.cart.length<8},
+ army(t){let n=S.P[t].cart.length;for(const u of S.units)if(u.t===t&&!u.dead&&!u.d.stat)n++;for(const d of S.drops)if(d.t===t)n++;return n},
+ canBuy(t,k){const P=S.P[t],d=DEF[k];return this.army(t)<MAXU&&!(d.hv&&d.r!==P.role)&&P.rp>=this.price(t,k)&&P.cart.length<8},
  buy(t,k){if(!this.canBuy(t,k))return false;const P=S.P[t],c=this.price(t,k);P.rp-=c;P.cart.push({k,c});P.cartT=4;return true},
  unbuy(t,i){const P=S.P[t],q=P.cart.splice(i,1)[0];if(q)P.rp+=q.c},
  inBase(t,x,z){if(hyp(x-BASE[t][0],z-BASE[t][1])<BR)return true;return S.zones.some(q=>q.own===t&&q.hold>10&&hyp(x-q.x,z-q.z)<34)},
@@ -195,7 +196,7 @@ const Game={
    for(const b of City.blds)if(b&&!b.dead){const d=hyp(b.x-n.x,b.z-n.z);if(d>r0&&d<=n.r)this.bldHurt(b,d<98?1e6:b.max*lerp(.75,.2,(d-98)/72))}if(r0<135)Scene.hitProps(n.x,n.z,Math.max(6,n.r*1.05))}FX.mush(n,dt);return n.t<40},
  /* ---- bucle ---- */
  step(dt){S.t+=dt;const T=S.t;if(!S.over){
-  for(const P of S.P){const lose=Math.max(0,P.t?S.dom:-S.dom);const c=Math.min(P.pend,dt*30*P.mul*(1+lose*.6)*(P.tech.log?1.25:1));P.pend-=c;P.rp+=c;P.ap+=dt*.12*P.mul;P.abm=Math.max(0,P.abm-dt);if(P.res){P.res.t-=dt;if(P.res.t<=0){const k=P.res.k,T=TECH[k];P.res=null;P.tech[k]=1;if(T.up)P.lv=T.up;this.say(P.t,`Desarrollo completado: ${T.n}`,'good');if(P.t===S.me){AU.beep('cap');VO.say('tech')}else if(T.up>=4)this.say(-1,`Inteligencia: ${SIDE[P.t].s} alcanza el nivel ${T.up}`,'bad')}}for(const k in P.aidCd)P.aidCd[k]=Math.max(0,P.aidCd[k]-dt);if(P.cart.length){P.cartT-=dt;if(P.cartT<=0)this.dispatch(P.t)}}
+  for(const P of S.P){const lose=Math.max(0,P.t?S.dom:-S.dom);P.inc=(6+1.5*S.zones.filter(z=>z.own===P.t).length)*(1+lose*.9)*P.mul*(P.tech.log?1.25:1);if(P.rp<9000)P.rp+=P.inc*dt;const c=Math.min(P.pend,dt*30*P.mul*(1+lose*.6)*(P.tech.log?1.25:1));P.pend-=c;P.rp+=c;P.ap+=dt*.12*P.mul;P.abm=Math.max(0,P.abm-dt);if(P.res){P.res.t-=dt;if(P.res.t<=0){const k=P.res.k,T=TECH[k];P.res=null;P.tech[k]=1;if(T.up)P.lv=T.up;this.say(P.t,`Desarrollo completado: ${T.n}`,'good');if(P.t===S.me){AU.beep('cap');VO.say('tech')}else if(T.up>=4)this.say(-1,`Inteligencia: ${SIDE[P.t].s} alcanza el nivel ${T.up}`,'bad')}}for(const k in P.aidCd)P.aidCd[k]=Math.max(0,P.aidCd[k]-dt);if(P.cart.length){P.cartT-=dt;if(P.cartT<=0)this.dispatch(P.t)}}
   this.capture(dt)}
   for(let i=S.strikes.length-1;i>=0;i--){const s=S.strikes[i];s.t-=dt;if(s.t<=0){S.strikes.splice(i,1);s.f()}}
   for(const L of[S.smoke,S.reveal,S.marks]){for(let i=L.length-1;i>=0;i--){L[i].t-=dt;if(L[i].u&&!L[i].u.dead){L[i].x=L[i].u.x;L[i].z=L[i].u.z}if(L[i].t<=0)L.splice(i,1)}}

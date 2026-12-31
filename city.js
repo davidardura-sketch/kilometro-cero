@@ -35,7 +35,7 @@ const City={
 
   /* un edificio de manzana: A,B fachada; C,D patio */
   lot(A,B,C,D,o,R){const cx=(A[0]+B[0]+C[0]+D[0])/4,cz=(A[1]+B[1]+C[1]+D[1])/4,m=this.chunk(cx,cz),P=[A,B,C,D];const yb=Math.min(...P.map(p=>gh(p[0],p[1])))-.6,y0=Math.max(...P.map(p=>gh(p[0],p[1])));const fl=o.fl,GF=o.GF||4.6,FH=o.FH||3.5,yt=y0+GF+fl*FH;const far=o.far;
-    m.id=o.id??this.newB(P,yt+2,900+fl*170);
+    m.id=o.id??this.newB(P,yt+2+(o.set||0)*FH,900+(fl+(o.set||0)*.6)*170);
     const tk=R()*.1,tint=(o.pal||[[1,1,1],[1,.97,.92],[1,.93,.86],[1,.94,.92],[.93,.95,.95],[1,.98,.9],[.95,.89,.83]]).slice()[R()*(o.pal?o.pal.length:7)|0].map(v=>v*(.9+tk));
     const wl=hyp(B[0]-A[0],B[1]-A[1]),bays=Math.max(1,Math.round(wl/3.1)),out={out:[cx,(yb+yt)/2,cz]};
     const f=o.f;const W=(p,q,ya,yb2,L,uv,col)=>{m.set(L,col||tint);m.q([p[0],ya,p[1]],[q[0],ya,q[1]],[q[0],yb2,q[1]],[p[0],yb2,p[1]],out,uv)};
@@ -55,6 +55,8 @@ const City={
     else if(o.roof===2){const I=(p,k)=>[lerp(p[0],cx,k),lerp(p[1],cz,k)],q=P.map(p=>I(p,.2));m.set(TX.SLATE,0xffffff);m.us=.22;for(let i=0;i<4;i++){const j=(i+1)&3;m.q([P[i][0],yt+.2,P[i][1]],[P[j][0],yt+.2,P[j][1]],[q[j][0],yt+4,q[j][1]],[q[i][0],yt+4,q[i][1]],out)}m.us=.25;m.set(TX.FLAT,0xffffff);m.poly(q,yt+4,.12);
       m.set(TX.PLAIN,[.9,.86,.78]);for(let i=0;i<bays;i+=2){const t=(i+.5)/bays,x=lerp(A[0],B[0],t)-nx*1.6,z=lerp(A[1],B[1],t)-nz*1.6;m.box(x,yt+1.6,z,1.5,2.4,1.5)}}
     else{m.set(TX.FLAT,[1,.93,.86]);m.poly(P,yt,.12);if(!far){m.set(TX.PLAS,tint);for(let i=0;i<4;i++){const j=(i+1)&3;m.q([P[i][0],yt,P[i][1]],[P[j][0],yt,P[j][1]],[P[j][0],yt+1,P[j][1]],[P[i][0],yt+1,P[i][1]],out)}}}
+    if(o.set&&!far){const I=p=>[lerp(p[0],cx,.24),lerp(p[1],cz,.24)],q=P.map(I),h=o.set*FH;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)&3],l=hyp(b[0]-a[0],b[1]-a[1]);W(a,b,yt,yt+h,f,[0,0,Math.max(1,Math.round(l/3.2))/2,o.set/2])}m.set(TX.FLAT,[1,.93,.86]);m.poly(q,yt+h,.12);m.set(TX.PLAS,tint);for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)&3];m.q([a[0],yt+h,a[1]],[b[0],yt+h,b[1]],[b[0],yt+h+1,b[1]],[a[0],yt+h+1,a[1]],out)}}
+    if(o.tank&&!far){const y=yt+(o.set||0)*FH,x=lerp(cx,A[0],o.set?.2:.45),z=lerp(cz,A[1],o.set?.2:.45);m.set(TX.STEEL,[.6,.5,.45]);for(const s of[-1,1])for(const t of[-1,1])m.cyl([x+s,y,z+t],[x+s*.8,y+2.4,z+t*.8],.12,.12,4,0);m.set(TX.BARK,[.95,.72,.52]);m.cyl([x,y+2.4,z],[x,y+5.6,z],1.7,1.7,12);m.set(TX.STEEL,[.6,.55,.5]);m.lathe(x,y+5.6,z,[[1.95,0],[0,1.5]],12)}
     if(!far){const n=1+(R()*3|0);for(let i=0;i<n;i++){const t=.2+R()*.6,s=.25+R()*.5,x=lerp(lerp(A[0],B[0],t),lerp(D[0],C[0],t),s),z=lerp(lerp(A[1],B[1],t),lerp(D[1],C[1],t),s),y=o.roof===0?yt+.8:o.roof===2?yt+4:yt;
         if(R()<.5){m.set(TX.FB,[1,1,1]);m.set(TX.PLAS,[.85,.62,.5]);m.box(x,y+1.4,z,.9,2.8,.9);m.set(TX.PLAIN,[.5,.35,.28]);m.box(x,y+2.9,z,1.1,.25,1.1)}else if(o.roof===1){m.set(TX.PLAIN,[.72,.74,.75]);m.box(x,y+.7,z,1.9,1.3,1.1);m.set(TX.STEEL,0xffffff);m.box(x,y+1.4,z,1.4,.1,.8)}else{m.set(TX.STEEL,0xffffff);m.cyl([x,y,z],[x,y+4,z],.05,.05,4,0);m.box(x,y+3.8,z,1.6,.05,.05);m.box(x,y+3.3,z,1.1,.05,.05)}}
       if(o.roof===1&&R()<.6){m.set(TX.PLAS,tint);m.box(cx,yt+1.4,cz,4,2.8,3.5)}}

@@ -1,15 +1,13 @@
 KILÓMETRO CERO
 
-Jugar en tu ordenador
-1. Descomprime el ZIP entero (no lo abras desde dentro del ZIP).
-2. Haz doble clic en index.html.
-Hace falta un navegador de escritorio actualizado con aceleración por hardware.
+Juego de táctica en tiempo real para navegador, con seis escenarios:
+Madrid Centro, calle de Belice, Florencia, Londres, Moscú y Nueva York.
 
-Ponerlo en internet
-Sube el contenido de esta carpeta (index.html y la carpeta js) a cualquier
-alojamiento de páginas estáticas. No necesita servidor ni base de datos.
+Jugar: abre index.html en un navegador de escritorio actualizado con
+aceleración por hardware. Todos los archivos deben estar en la misma carpeta.
 
 Créditos
-Trazado de calles de Belice y Florencia: © colaboradores de OpenStreetMap,
-licencia ODbL. https://www.openstreetmap.org/copyright
+Trazado de calles de Belice, Florencia, Londres, Moscú y Nueva York:
+© colaboradores de OpenStreetMap, licencia ODbL.
+https://www.openstreetmap.org/copyright
 Mantén este crédito si compartes el juego.
